@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Профиль пользователя</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .profile-card { max-width: 400px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .btn { padding: 10px 15px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .user-info { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="profile-card">
+        <div class="user-info">
+            <h2>Добро пожаловать, <span id="user-name"></span>!</h2>
+            <p>Email: <span id="user-email"></span></p>
+            <p>Статус: <span id="user-status"></span></p>
+        </div>
+
+        <div>
+            <a href="/api/auth/profile/update/" class="btn btn-primary">Редактировать профиль</a>
+            <button onclick="logout()" class="btn btn-secondary">Выйти</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadUserData);
+
+        async function loadUserData() {
+            try {
+                const response = await fetch('/api/auth/current-user/', {
+                    headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+            }
+        });
+        if (response.ok) {
+            const user = await response.json();
+            document.getElementById('user-name').textContent = `${user.first_name} ${user.last_name}`;
+            document.getElementById('user-email').textContent = user.email;
+            document.getElementById('user-status').textContent = user.is_active ? 'Активен' : 'Неактивен';
+        } else {
+            window.location.href = '/login/';
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки данных:', error);
+        window.location.href = '/login/';
+    }
+}
+
+function logout() {
+    fetch('/api/auth/logout/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken(),
+            'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+        }
+    })
+    .then(() => {
+        localStorage.removeItem('access_token');
+        window.location.href = '/login/';
+    })
+    .catch(error => console.error('Ошибка выхода:', error));
+}
+
+function getCsrfToken() {
+    const name = 'csrftoken';
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+</body>
+</html>
