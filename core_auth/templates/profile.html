@@ -41,7 +41,7 @@
             document.getElementById('user-email').textContent = user.email;
             document.getElementById('user-status').textContent = user.is_active ? 'Активен' : 'Неактивен';
         } else {
-            window.location.href = '/login/';
+            window.location.href = '/api/auth/login/';
         }
     } catch (error) {
         console.error('Ошибка загрузки данных:', error);
